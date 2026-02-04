@@ -1,0 +1,41 @@
+# Standalone docker-compose for this POC.
+#
+# If you already have progressive's docker-compose running, you don't need this
+# file — all services (Temporal, Redis, PostgreSQL) are shared on the same ports.
+# Just run the worker and starter directly:
+#
+#   go run cmd/worker/main.go
+#   go run cmd/starter/main.go
+
+services:
+  temporal:
+    image: temporalio/auto-setup:1.29
+    ports:
+      - "7233:7233"
+    environment:
+      - DB=sqlite
+      - DYNAMIC_CONFIG_FILE_PATH=config/dynamicconfig/development-sql.yaml
+
+  temporal-ui:
+    image: temporalio/ui:2.44.0
+    ports:
+      - "8080:8080"
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000
+    depends_on:
+      - temporal
+
+  redis:
+    image: redis
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:14
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: test

@@ -1,0 +1,19 @@
+[temporal]
+address = "localhost:7233"
+
+[storage]
+type = "redis"
+
+[storage.redis]
+address = "localhost:6379"
+
+[storage.postgres]
+# Uses the same database as progressive's docker-compose (db=test, port=5432).
+# The bundles table is auto-created on startup.
+dsn = "postgres://postgres:postgres@localhost:5432/test?sslmode=disable"
+
+[storage.gcs]
+bucket = "example_bucket_temporal_poc"
+# Path to a service account JSON key file. Leave empty to use Application Default
+# Credentials (ADC), which works if you've run: gcloud auth application-default login
+credentialsFile = ./credentials/cloud-storage-test-408715-b9bdb4a5cfff.json"
